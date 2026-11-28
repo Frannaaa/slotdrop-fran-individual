@@ -83,6 +83,21 @@ try{
         await ready(8);
         for(const suffix of ["&id=999999","&id=bad",""]){await p.goto(base+"/?screen=detail"+suffix);await p.getByRole("heading",{name:"We couldn't find that workshop.",exact:true}).waitFor();}
       });
+      await check("Oversized Detail links recover without an invalid API request",async()=>{
+        const requests=[];
+        const observe=request=>{
+          const u=new URL(request.url());
+          if(request.method()==="GET"&&u.hostname==="individual-fixture.supabase.co"&&u.searchParams.has("id"))requests.push(u.searchParams.get("id"));
+        };
+        p.on("request",observe);
+        try{
+          for(const id of ["9007199254740992","9223372036854775808","9".repeat(40)]){
+            await p.goto(base+"/?screen=detail&id="+id);
+            await p.getByRole("heading",{name:"We couldn't find that workshop.",exact:true}).waitFor();
+          }
+          assert.deepEqual(requests,[],"Oversized IDs must be refused before an API request");
+        }finally{p.off("request",observe);}
+      });
       await check("API error stays in the app and Retry recovers",async()=>{
         failAPI=true;await p.goto(base+"/?screen=browse");
         await p.getByRole("heading",{name:"We couldn't load the workshops.",exact:true}).waitFor();
