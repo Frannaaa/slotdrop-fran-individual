@@ -72,6 +72,42 @@ try {
     globalThis.fetch = async () => new Response('{"error":"denied"}', { status: 401 });
     await assert.rejects(model.listProducts(), /Could not load workshops \(401\)/);
   });
+  await check('oversized Detail ids show not-found without a database request', async () => {
+    const { useDetailViewModel } = await import(pathToFileURL(join(temp, 'DetailViewModel.js')));
+    const originalReact = globalThis.React;
+    try {
+      for (const id of ['9007199254740992', '9223372036854775808', '9'.repeat(40)]) {
+        const effects = [];
+        let requests = 0, resolveResult;
+        const settled = new Promise(resolve => { resolveResult = resolve; });
+        globalThis.React = {
+          useState: initial => [initial, value => {
+            if (value?.status && value.status !== 'loading') resolveResult(value);
+          }],
+          useEffect: effect => effects.push(effect),
+        };
+        globalThis.fetch = async () => {
+          requests++;
+          return new Response('{"code":"22003"}', { status: 400 });
+        };
+        useDetailViewModel(id);
+        const cleanup = effects[0]();
+        let timer;
+        try {
+          const result = await Promise.race([settled, new Promise((_, reject) => {
+            timer = setTimeout(() => reject(new Error('Detail never left loading')), 2000);
+          })]);
+          assert.equal(result.status, 'empty', `Oversized id ${id} must be a not-found state`);
+          assert.equal(requests, 0, 'Invalid ids must not reach the database');
+        } finally {
+          clearTimeout(timer);
+          cleanup();
+        }
+      }
+    } finally {
+      globalThis.React = originalReact;
+    }
+  });
   await check('invalid JSON shape is refused', async () => {
     globalThis.fetch = async () => new Response('{"unexpected":true}', { status: 200 });
     await assert.rejects(model.listProducts(), /unreadable response/);

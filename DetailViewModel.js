@@ -9,7 +9,7 @@ export function useDetailViewModel(id) {
   useEffect(() => {
     const controller = new AbortController();
     setResult({ status: "loading", product: null, error: "" });
-    if (!/^[1-9]\d*$/.test(id || "")) {
+    if (!/^[1-9]\d*$/.test(id || "") || !Number.isSafeInteger(Number(id))) {
       setResult({ status: "empty", product: null, error: "" });
       return () => controller.abort();
     }

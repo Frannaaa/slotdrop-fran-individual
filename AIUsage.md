@@ -24,3 +24,13 @@ Fran asked Codex to sweep the individual and group projects for bugs and execute
 The test browser's network policy blocked all three pinned CDN scripts with ERR_NETWORK_ACCESS_DENIED. The page stayed indefinitely on Loading SlotDrop without a recovery action. Codex added StartupView.js in the View layer: script/bootstrap failures or a 20-second startup timeout show a readable message and Reload. It stops observing when the normal app mounts, leaving fetch states and the one ViewModel-derived availability field unchanged. Local failure/reload checks passed; normal browser navigation requires a separate verified run because this executor blocks the runtime downloads.
 
 A GitHub Actions browser check uses the pinned app CDN scripts and controlled product responses, not a live database or Fran's personal recording. Playwright installs outside the application; no app package.json, node_modules, build step, new product field or hosted schema change is added. The 90-second recording remains Fran's own voice and explanation; no narration script or recording was created. Existing ia-b-v1.0 is preserved while its submission status is clarified.
+
+
+## November 28, 2026: direct-link bounds and final sweep
+
+Fran requested another bug sweep of both individual and group projects. Codex found that an oversized numeric Detail id passed the ViewModel's digit-only guard. The live read-only Supabase request for 9223372036854775808 returned HTTP 400 / PostgreSQL 22003. The actual Detail ViewModel reproduced an error state; retrying the same impossible id could not recover it.
+
+Codex added a safe-integer check to the existing ViewModel validation so malformed/oversized direct links show the existing not-found screen without a database request. The single derived product field, Model boundary, schema, seed, runtime pins and required screenshots remain unchanged. A new hook-state regression failed on the previous code (20/21 checks), then passed after the fix (21/21). The browser runner now also checks that oversized direct links show not-found and issue no product API request; its fresh CI result must be verified before claiming it passed. Local Chromium was unavailable and its download was blocked, so browser verification uses the repository's normal GitHub Actions environment.
+
+The personal recording remains Fran's own unedited voice, with no AI narration or AI-written script. Neither Canvas submission is claimed. The unsubmitted individual tag is updated only after the fixed main passes its checks.
+
