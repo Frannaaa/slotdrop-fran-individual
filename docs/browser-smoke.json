@@ -1,0 +1,49 @@
+{
+  "checkedAt": "2026-12-02T02:07:30.579Z",
+  "sourceCommit": "1872318d0893d5e184871c467fb3c546679f94dc",
+  "scope": "Actual pinned React/Babel CDN scripts and HTTP pages; controlled product responses, not live Supabase or personal recording",
+  "checks": [
+    {
+      "name": "Home and Browse mount normally despite the startup guard",
+      "status": "passed"
+    },
+    {
+      "name": "Dated releases, practice examples and closed cutoffs are separate",
+      "status": "passed"
+    },
+    {
+      "name": "Search and category query, named empty result and Clear filters",
+      "status": "passed"
+    },
+    {
+      "name": "Detail refresh, Back and good/unknown/malformed direct URLs",
+      "status": "passed"
+    },
+    {
+      "name": "Oversized Detail links recover without an invalid API request",
+      "status": "passed"
+    },
+    {
+      "name": "API error stays in the app and Retry recovers",
+      "status": "passed"
+    },
+    {
+      "name": "A cutoff moves an open listing to closed and updates Detail without reload",
+      "status": "passed"
+    },
+    {
+      "name": "375 px layout and clean normal-flow JavaScript",
+      "status": "passed"
+    },
+    {
+      "name": "Blocked React script shows a readable error and working Reload",
+      "status": "passed"
+    },
+    {
+      "name": "Failed entry module shows a readable error and working Reload",
+      "status": "passed"
+    }
+  ],
+  "passed": 10,
+  "failed": 0
+}

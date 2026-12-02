@@ -41,3 +41,5 @@ The personal recording remains Fran's own unedited voice, with no AI narration o
 | Date | Tool | What I asked for | What I kept or changed | How I checked it |
 | --- | --- | --- | --- | --- |
 | Dec 2, 2026 | ChatGPT Codex | Restore the individual catalog's missing dates and expiry, and improve the six-question reflection | Stored starts_at and booking_closes_at in the existing products table; dated, practice and closed sections; expiry remains part of the single availability field; reflection grounded in the implemented behavior | Boundary and grouping regressions, unchanged stock predictions, schema/seed and read-only permission checks, real browser CI, live anonymous REST reads and word limits; verification results are recorded separately |
+
+December 2 release verification: Codex refreshed and visually inspected both genuine DevTools screenshots, retained the successful 23-code/8-database/10-browser results, and prepared the authorized main/tag publication. The release workflow advances the previously unsubmitted tag only after successful main checks and matching old-tag/main guards. No personal narration or Canvas submission is claimed.

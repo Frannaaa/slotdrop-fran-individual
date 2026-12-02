@@ -26,3 +26,14 @@ Updated December 2, 2026. This is the individual React catalog, separate from th
 Fran confirmed on December 2 that the individual assignment has not been submitted. The final main and ia-b-v1.0 must be aligned after the revised build passes checks. Keep the new commit date accurate; the original deadline was December 1 at 11:59 PM PHT.
 
 Fran still needs the own-voice, unedited, at-most-90-second recording and Canvas submission. Neither is claimed here. No deployment is required.
+
+## December 2 release verification
+
+Fran explicitly authorized publishing the dated-listing revision and finishing the unsubmitted release. The published application tree is identical to local commit b2c8b9f (the approved 110fa25 revision plus the guarded release workflow).
+
+- Source commit: 1872318d0893d5e184871c467fb3c546679f94dc.
+- [Storefront checks](https://github.com/Frannaaa/slotdrop-fran-individual/actions/runs/46792501420): successful, with 23/23 code checks, 8/8 disposable database checks and 10/10 actual browser scenarios. The exact browser report is retained in browser-smoke.json.
+- [Fresh DevTools capture](https://github.com/Frannaaa/slotdrop-fran-individual/actions/runs/46792501543): successful. Commit fd95d8d2cebb32cbea98664a25f9470c84c24d88 retains both genuine PNGs and their source provenance. Both images were visually inspected on December 2; the filtered response includes the stored date columns, and the error image shows the app error panel, Retry and the blocked request in Console.
+- The final main workflow rechecks the release and advances ia-b-v1.0 only if those checks succeed, main has not moved and the previous unsubmitted tag still points to a65ebe6a7c8567bbfd273981cf4864061772dca4.
+
+This release verification does not claim a personal recording or Canvas submission.
