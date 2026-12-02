@@ -1,14 +1,14 @@
 {
   "method": "Actual headful Chrome and its official DevTools frontend, captured together through Xvfb on a GitHub-hosted Linux runner. No mocked responses or reconstructed screenshots.",
-  "source_commit": "5d891047efca0c0c8de3348cad2548029ad69d45",
+  "source_commit": "1872318d0893d5e184871c467fb3c546679f94dc",
   "screenshots": [
     "network-list.png",
     "console-error.png"
   ],
   "restored": true,
-  "chrome": "Chrome/157.0.8103.78",
+  "chrome": "Chrome/158.0.8127.36",
   "filtered_request": {
-    "url": "https://eriuqbxaccfugademqki.supabase.co/rest/v1/products?select=id%2Csku%2Cname%2Ccategory%2Cprice%2Cstock%2Cimage_url&order=name.asc%2Cid.asc&name=ilike.*Laro*",
+    "url": "https://eriuqbxaccfugademqki.supabase.co/rest/v1/products?select=id%2Csku%2Cname%2Ccategory%2Cprice%2Cstock%2Cimage_url%2Cstarts_at%2Cbooking_closes_at&order=name.asc%2Cid.asc&name=ilike.*Laro*",
     "status": 200,
     "rows": [
       {
@@ -18,7 +18,9 @@
         "category": "Pottery",
         "price": 3200.0,
         "stock": 2,
-        "image_url": "./assets/laro-wheel.webp"
+        "image_url": "./assets/laro-wheel.webp",
+        "starts_at": "2026-12-03T03:00:00+00:00",
+        "booking_closes_at": "2026-12-03T00:00:00+00:00"
       },
       {
         "id": 1,
@@ -27,12 +29,14 @@
         "category": "Pottery",
         "price": 3000.0,
         "stock": 6,
-        "image_url": "./assets/laro-mug.webp"
+        "image_url": "./assets/laro-mug.webp",
+        "starts_at": null,
+        "booking_closes_at": null
       }
     ]
   },
   "devtools_selected_request": {
-    "url": "https://eriuqbxaccfugademqki.supabase.co/rest/v1/products?select=id%2Csku%2Cname%2Ccategory%2Cprice%2Cstock%2Cimage_url&order=name.asc%2Cid.asc&name=ilike.*Laro*",
+    "url": "https://eriuqbxaccfugademqki.supabase.co/rest/v1/products?select=id%2Csku%2Cname%2Ccategory%2Cprice%2Cstock%2Cimage_url%2Cstarts_at%2Cbooking_closes_at&order=name.asc%2Cid.asc&name=ilike.*Laro*",
     "status": 200
   },
   "rendered_error": "CONNECTION TROUBLE\n\nWe couldn't load the workshops.\n\nWe could not reach the catalog. Check your connection, then retry.\n\nRetry",
