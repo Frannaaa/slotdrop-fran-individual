@@ -1,0 +1,40 @@
+{
+  "checkedAt": "2026-12-02T01:48:55.275Z",
+  "scope": "Disposable local PostgreSQL via PGlite, not the live personal Supabase",
+  "checks": [
+    {
+      "name": "blank rebuild has 8 products, 6 dated, 2 practice and a closed release",
+      "passed": true
+    },
+    {
+      "name": "sold-out and low-stock examples are retained",
+      "passed": true
+    },
+    {
+      "name": "all three tables have RLS and order tables remain empty",
+      "passed": true
+    },
+    {
+      "name": "a practice row cannot accidentally have only one date",
+      "passed": true
+    },
+    {
+      "name": "a booking cutoff must be earlier than its session",
+      "passed": true
+    },
+    {
+      "name": "rerunning rebuild scripts preserves edited stock, prices and dates",
+      "passed": true
+    },
+    {
+      "name": "anonymous users can read the dated columns on all products",
+      "passed": true
+    },
+    {
+      "name": "anonymous product writes and order reads are refused",
+      "passed": true
+    }
+  ],
+  "passed": 8,
+  "total": 8
+}

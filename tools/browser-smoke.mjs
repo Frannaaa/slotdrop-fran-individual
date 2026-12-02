@@ -22,6 +22,12 @@ const fixtures = [
   ["SD-SIP-PAINT","Sip & Gogh: Open Session painting","Painting",1400,8,"sip-open.webp"],
   ["SD-TAHANAN-WHEEL","Tahanan Pottery: Exploratory Wheel Workshop","Pottery",2500,6,"tahanan-wheel.webp"],
 ].map(([sku,name,category,price,stock,image],index)=>({id:index+1,sku,name,category,price,stock,image_url:"./assets/"+image}));
+const fixtureNow = Date.now();
+for (const row of fixtures) {
+  const practice = row.id === 1 || row.id === 7;
+  row.starts_at = practice ? null : new Date(fixtureNow + 86400000 + row.id * 3600000).toISOString();
+  row.booking_closes_at = practice ? null : new Date(fixtureNow + (row.id === 5 ? -3600000 : row.id === 2 ? 3600000 : 72000000)).toISOString();
+}
 const mime={".html":"text/html; charset=utf-8",".js":"text/javascript; charset=utf-8",".css":"text/css; charset=utf-8",".svg":"image/svg+xml",".webp":"image/webp",".woff2":"font/woff2"};
 const server=createServer(async(req,res)=>{
   const name=decodeURIComponent(new URL(req.url,"http://localhost").pathname);
@@ -64,9 +70,18 @@ try{
     const mounted=await check("Home and Browse mount normally despite the startup guard",async()=>{
       await p.goto(base,{waitUntil:"domcontentloaded"});
       await p.locator("#home-heading").waitFor({timeout:20000});await ready(3);
+      assert.equal(await p.locator('.workshop-card .release-timing').count(),3,'Home must prioritize dated releases');
       await p.getByRole("navigation").getByRole("link",{name:"Workshops",exact:true}).click();await ready(8);
     });
     if(mounted){
+      await check("Dated releases, practice examples and closed cutoffs are separate",async()=>{
+        assert.equal(await p.locator('#upcoming-releases .workshop-card').count(),5);
+        assert.equal(await p.locator('#practice-listings .workshop-card').count(),2);
+        assert.equal(await p.locator('#closed-releases .workshop-card').count(),1);
+        assert.match(await p.locator('#upcoming-releases').textContent(),/Booking closes/);
+        assert.match(await p.locator('#practice-listings').textContent(),/No booking cutoff/);
+        assert.match(await p.locator('#closed-releases').textContent(),/Booking closed/);
+      });
       await check("Search and category query, named empty result and Clear filters",async()=>{
         await p.locator("#search").fill("Laro");await p.getByRole("button",{name:"Search",exact:true}).click();await ready(2);
         await p.locator("#category").selectOption("Painting");
@@ -103,6 +118,17 @@ try{
         await p.getByRole("heading",{name:"We couldn't load the workshops.",exact:true}).waitFor();
         assert.equal(await p.getByRole("heading",{name:"SlotDrop couldn't start.",exact:true}).count(),0);
         failAPI=false;await p.getByRole("button",{name:"Retry",exact:true}).click();await ready(8);
+      });
+      await check("A cutoff moves an open listing to closed and updates Detail without reload",async()=>{
+        await p.clock.install({time:new Date(fixtureNow)});
+        await p.goto(base+'/?screen=browse');await ready(8);
+        assert.equal(await p.locator('#upcoming-releases a[href="?screen=detail&id=2"]').count(),1);
+        await p.clock.fastForward(3601000);
+        await p.waitForFunction(()=>document.querySelector('#upcoming-releases a[href="?screen=detail&id=2"]')===null);
+        assert.equal(await p.locator('#closed-releases a[href="?screen=detail&id=2"]').count(),1);
+        await p.goto(base+'/?screen=detail&id=2');await p.locator('.detail-layout').waitFor();
+        assert.equal(await p.locator('.detail-copy .availability').textContent(),'Booking closed');
+        await p.goto(base+'/?screen=browse');await ready(8);
       });
       await check("375 px layout and clean normal-flow JavaScript",async()=>{
         await p.setViewportSize({width:375,height:812});

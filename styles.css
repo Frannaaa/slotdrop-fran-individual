@@ -125,3 +125,12 @@ input::placeholder { color: #626b5e; opacity: 1; }
   .footer-inner { flex-direction: column; gap: 12px; padding-block: 26px; }
 }
 @media (prefers-reduced-motion: reduce) { .loading-dot { animation: none; } }
+/* Stored session dates and cutoffs; the ViewModel owns availability decisions. */
+.release-timing { display: grid; gap: .55rem; margin: 1rem 0; font-size: .86rem; }
+.release-timing div { display: grid; gap: .2rem; min-width: 0; }
+.release-timing dt { color: #64685f; font-size: .74rem; }
+.release-timing dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.practice-note, .section-note { color: #64685f; font-size: .9rem; line-height: 1.6; }
+.listing-section { margin-top: 2rem; padding-top: 1.4rem; border-top: 1px solid #d9dfd2; }
+.closed-releases > summary { cursor: pointer; font-size: 1.1rem; font-weight: 700; padding: .5rem 0; }
+.availability[data-availability="Booking closed"] { color: #8b352a; background: #f9e8e4; }

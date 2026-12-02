@@ -10,8 +10,23 @@ create table if not exists public.products (
   price numeric(10,2) not null check (price >= 0),
   stock integer not null default 0 check (stock >= 0),
   image_url text,
+  starts_at timestamptz,
+  booking_closes_at timestamptz,
   created_at timestamptz not null default now()
 );
+
+-- Also upgrade an existing catalog. Null dates identify explicit practice rows.
+alter table public.products add column if not exists starts_at timestamptz;
+alter table public.products add column if not exists booking_closes_at timestamptz;
+do $$
+begin
+  if not exists (select 1 from pg_constraint where conname='products_session_dates' and conrelid='public.products'::regclass) then
+    alter table public.products add constraint products_session_dates check (
+      (starts_at is null and booking_closes_at is null) or
+      (starts_at is not null and booking_closes_at is not null and booking_closes_at < starts_at)
+    );
+  end if;
+end $$;
 
 create table if not exists public.orders (
   id bigint generated always as identity primary key,

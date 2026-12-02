@@ -34,3 +34,10 @@ Codex added a safe-integer check to the existing ViewModel validation so malform
 
 The personal recording remains Fran's own unedited voice, with no AI narration or AI-written script. Neither Canvas submission is claimed. The unsubmitted individual tag is updated only after the fixed main passes its checks.
 
+
+
+## December 2, 2026: dated releases and reflection revision
+
+| Date | Tool | What I asked for | What I kept or changed | How I checked it |
+| --- | --- | --- | --- | --- |
+| Dec 2, 2026 | ChatGPT Codex | Restore the individual catalog's missing dates and expiry, and improve the six-question reflection | Stored starts_at and booking_closes_at in the existing products table; dated, practice and closed sections; expiry remains part of the single availability field; reflection grounded in the implemented behavior | Boundary and grouping regressions, unchanged stock predictions, schema/seed and read-only permission checks, real browser CI, live anonymous REST reads and word limits; verification results are recorded separately |

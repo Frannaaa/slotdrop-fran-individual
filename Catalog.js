@@ -3,6 +3,17 @@ import { useDetailViewModel } from "./DetailViewModel.js";
 
 // View: hooks supply state and actions; components only draw them.
 const pesos = new Intl.NumberFormat("en-PH", { style: "currency", currency: "PHP" });
+const sessionTime = new Intl.DateTimeFormat("en-PH", {
+  dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Manila"
+});
+
+function SessionTiming({ product }) {
+  if (!product.starts_at) return <p className="practice-note">Practice listing · No booking cutoff</p>;
+  return <dl className="release-timing">
+    <div><dt>Session · PHT</dt><dd><time dateTime={product.starts_at}>{sessionTime.format(new Date(product.starts_at))}</time></dd></div>
+    <div><dt>Booking closes · PHT</dt><dd><time dateTime={product.booking_closes_at}>{sessionTime.format(new Date(product.booking_closes_at))}</time></dd></div>
+  </dl>;
+}
 
 function ProductCard({ product }) {
   return <article className="workshop-card" data-availability={product.availability}>
@@ -12,13 +23,14 @@ function ProductCard({ product }) {
       <p className="eyebrow">{product.category}</p>
       <h3>{product.name}</h3>
       <span className="availability" data-availability={product.availability}>{product.availability}</span>
+      <SessionTiming product={product} />
       <p className="card-price"><strong>{pesos.format(product.price)}</strong><span>per person</span></p>
       <a className="button button-outline" href={`?screen=detail&id=${product.id}`}>View workshop <span aria-hidden="true">↗</span></a>
     </div>
   </article>;
 }
 
-function CatalogResult({ vm, featured = false }) {
+function CatalogResult({ vm, featured = false, showCount = true, emptyTitle, emptyDescription }) {
   if (vm.status === "loading") return <div className="state-panel" role="status">
     <span className="loading-dot" aria-hidden="true"></span>
     <h3>Loading {featured ? "featured workshops" : "workshops"}...</h3>
@@ -32,14 +44,14 @@ function CatalogResult({ vm, featured = false }) {
   </div>;
   if (vm.status === "empty") return <div className="state-panel" role="status">
     <p className="eyebrow">Nothing here yet</p>
-    <h3>{featured ? "No featured workshops right now." : "No workshops found."}</h3>
-    <p>{featured ? "There are no workshops with seats in the featured selection."
-      : <>No matches for <strong>{vm.query ? `“${vm.query}”` : "all workshop names"}</strong> in <strong>{vm.category || "all activities"}</strong>.</>}</p>
+    <h3>{emptyTitle || (featured ? "No featured workshops right now." : "No workshops found.")}</h3>
+    <p>{emptyDescription || (featured ? "There are no workshops with seats in the featured selection."
+      : <>No matches for <strong>{vm.query ? `“${vm.query}”` : "all workshop names"}</strong> in <strong>{vm.category || "all activities"}</strong>.</>)}</p>
     {featured ? <a className="button" href="?screen=browse">Browse all workshops</a>
       : <button className="button" onClick={vm.clearFilters}>Clear filters</button>}
   </div>;
   return <>
-    {!featured && <p className="result-count" role="status">{vm.products.length} workshops{vm.query && <> matching “{vm.query}”</>}{vm.category && <> in {vm.category}</>}</p>}
+    {!featured && showCount && <p className="result-count" role="status">{vm.products.length} workshops{vm.query && <> matching “{vm.query}”</>}{vm.category && <> in {vm.category}</>}</p>}
     <div className="workshop-grid">{vm.products.map(product => <ProductCard key={product.id} product={product} />)}</div>
   </>;
 }
@@ -51,7 +63,7 @@ function Home() {
       <div className="hero-copy">
         <p className="eyebrow">A little less scrolling. A little more making.</p>
         <h1 id="home-heading">Make room<br />for making<span>.</span></h1>
-        <p className="lead">Find pottery and painting workshops in Metro Manila, with prices and seats in one place.</p>
+        <p className="lead">Find released workshop seats in Metro Manila. See the session date, price and booking deadline before the opportunity closes.</p>
         <a className="button" href="?screen=browse">Find your workshop <span aria-hidden="true">↗</span></a>
       </div>
       <figure className="hero-visual">
@@ -61,7 +73,7 @@ function Home() {
       </figure>
     </section>
     <section className="catalog-section" aria-labelledby="featured-heading">
-      <div className="section-heading"><div><p className="eyebrow">Start here</p><h2 id="featured-heading">Pick a new thing to try.</h2></div>
+      <div className="section-heading"><div><p className="eyebrow">Released seats</p><h2 id="featured-heading">{vm.featuredHasPractice ? "Released seats and practice examples." : "Find a seat before booking closes."}</h2></div>
         <a className="text-link" href="?screen=browse">See all workshops <span aria-hidden="true">↗</span></a></div>
       <CatalogResult vm={vm} featured />
     </section>
@@ -72,8 +84,8 @@ function Catalog() {
   const vm = useCatalogViewModel();
   return <section className="catalog-section" aria-labelledby="browse-heading">
     <p className="eyebrow">Your next small adventure</p>
-    <h1 id="browse-heading" className="page-title">Find your workshop.</h1>
-    <p className="lead">Try a wheel, shape a mug, or start with a blank canvas.</p>
+    <h1 id="browse-heading" className="page-title">Released seats. A real deadline.</h1>
+    <p className="lead">Dated releases appear first. Practice listings stay separate for grading. Session dates and seat allocations are fictional course examples.</p>
     <form className="filters" role="search" onSubmit={vm.submitSearch}>
       <div className="search-field"><label htmlFor="search">Workshop or studio name</label>
         <input id="search" type="search" maxLength="120" placeholder="Try mug, Laro or painting"
@@ -87,7 +99,27 @@ function Catalog() {
       <button className="button" type="submit">Search</button>
       <button className="text-button" type="button" onClick={vm.clearFilters}>Reset</button>
     </form>
-    <CatalogResult vm={vm} />
+    {vm.status !== "ready" ? <CatalogResult vm={vm} /> : <>
+      <p className="result-count" role="status">{vm.products.length} matching listings{vm.query && <> for “{vm.query}”</>}</p>
+      <section className="listing-section" id="upcoming-releases" aria-labelledby="upcoming-heading">
+        <div className="section-heading"><div><p className="eyebrow">Time-limited releases</p><h2 id="upcoming-heading">Upcoming releases</h2></div></div>
+        <p className="section-note">Each release has its own session date and booking cutoff. All times are PHT.</p>
+        <CatalogResult vm={vm.sections.upcoming} showCount={false} emptyTitle="No dated releases are open."
+          emptyDescription="Try another search or view the separate practice examples below." />
+      </section>
+      <section className="listing-section practice-section" id="practice-listings" aria-labelledby="practice-heading">
+        <div className="section-heading"><div><p className="eyebrow">Separate grading examples</p><h2 id="practice-heading">Practice listings</h2></div></div>
+        <p className="section-note">These undated examples have no booking cutoff. They are not current dated releases.</p>
+        <CatalogResult vm={vm.sections.practice} showCount={false} emptyTitle="No practice listings match."
+          emptyDescription="Clear the filters to see the undated grading examples." />
+      </section>
+      <details className="listing-section closed-releases" id="closed-releases">
+        <summary>Closed releases ({vm.sections.closed.products.length})</summary>
+        <p className="section-note">Expired booking windows remain visible for reference. They are not offered as available seats.</p>
+        <CatalogResult vm={vm.sections.closed} showCount={false} emptyTitle="No closed releases match."
+          emptyDescription="This section keeps dated releases whose booking deadline has passed." />
+      </details>
+    </>}
   </section>;
 }
 
@@ -104,9 +136,10 @@ function Detail({ id }) {
       <div className="detail-copy"><p className="eyebrow">{vm.product.category}</p>
         <h1 id="detail-heading">{vm.product.name}</h1>
         <span className="availability" data-availability={vm.product.availability}>{vm.product.availability}</span>
+        <SessionTiming product={vm.product} />
         <p className="detail-price">{pesos.format(vm.product.price)}<span>per person</span></p>
         <dl className="facts"><div><dt>Catalog seats</dt><dd>{vm.product.stock}</dd></div><div><dt>Workshop code</dt><dd>{vm.product.sku}</dd></div></dl>
-        <p className="detail-note">This is a workshop catalog. Dates and real availability must be confirmed with the studio.</p>
+        <p className="detail-note">Session dates and seats are fictional course inventory. This read-only catalog does not reserve seats or collect payment.</p>
         <a className="button" href="?screen=browse">Explore more workshops <span aria-hidden="true">↗</span></a>
       </div>
     </article>}

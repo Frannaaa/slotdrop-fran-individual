@@ -17,7 +17,11 @@ jobs:
       - name: Code, architecture and disclosure checks
         run: node tools/check.mjs
       - name: Install browser tooling outside the application
-        run: npm install --prefix "$RUNNER_TEMP/slotdrop-browser-tools" --no-save --package-lock=false playwright@1.56.1
+        run: npm install --prefix "$RUNNER_TEMP/slotdrop-browser-tools" --no-save --package-lock=false playwright@1.56.1 @electric-sql/pglite@0.5.12
+      - name: Rebuild schema, date constraints and anonymous permissions
+        env:
+          PGLITE_MODULE: ${{ runner.temp }}/slotdrop-browser-tools/node_modules/@electric-sql/pglite/dist/index.js
+        run: node tools/schema-check.mjs
       - name: Install Chromium
         run: node "$RUNNER_TEMP/slotdrop-browser-tools/node_modules/playwright/cli.js" install --with-deps chromium
       - name: Real browser navigation and startup recovery
@@ -28,4 +32,32 @@ jobs:
         if: always()
         with:
           name: individual-browser-checks
-          path: docs/browser-smoke.json
+          path: |
+            docs/browser-smoke.json
+            docs/schema-checks.json
+  release-tag:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: browser
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - name: Advance only the approved, unsubmitted individual release
+        shell: bash
+        run: |
+          set -euo pipefail
+          expected=a65ebe6a7c8567bbfd273981cf4864061772dca4
+          current=$(git ls-remote --refs origin refs/tags/ia-b-v1.0 | cut -f1)
+          main=$(git ls-remote --refs origin refs/heads/main | cut -f1)
+          if [[ "$main" != "$GITHUB_SHA" ]]; then
+            echo "A newer main exists; leaving the release tag unchanged."
+            exit 0
+          fi
+          if [[ "$current" != "$expected" ]]; then
+            echo "The previous release has already changed; leaving it unchanged."
+            exit 0
+          fi
+          git push --force-with-lease="refs/tags/ia-b-v1.0:$expected" origin "$GITHUB_SHA:refs/tags/ia-b-v1.0"

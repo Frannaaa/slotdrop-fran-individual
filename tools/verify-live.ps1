@@ -25,10 +25,18 @@ function Read-Products([string]$queryString) {
     if ([int]$answer.StatusCode -ne 200) { throw 'Product read did not return HTTP 200.' }
     return ,@($answer.Content | ConvertFrom-Json)
 }
-$rows = Read-Products 'select=id,sku,name,category,price,stock&order=id.asc'
+$rows = Read-Products 'select=id,sku,name,category,price,stock,starts_at,booking_closes_at&order=id.asc'
 if ($rows.Count -lt 8) { throw 'Expected at least eight products.' }
 if (-not ($rows | Where-Object stock -eq 0)) { throw 'The sold-out row is missing.' }
 if (-not ($rows | Where-Object { $_.stock -gt 0 -and $_.stock -le 3 })) { throw 'The low-stock row is missing.' }
+$datedRows = @($rows | Where-Object { $null -ne $_.starts_at })
+$practiceRows = @($rows | Where-Object { $null -eq $_.starts_at -and $null -eq $_.booking_closes_at })
+$catalogCheckNow = [DateTimeOffset]::UtcNow
+foreach ($datedRow in $datedRows) {
+    if ($null -eq $datedRow.booking_closes_at -or [DateTimeOffset]::Parse($datedRow.booking_closes_at) -ge [DateTimeOffset]::Parse($datedRow.starts_at)) { throw 'A dated listing has an invalid cutoff.' }
+}
+if ($datedRows.Count -lt 1 -or $practiceRows.Count -lt 2 -or ($datedRows.Count + $practiceRows.Count) -ne $rows.Count) { throw 'Dated and practice inventory is not separated correctly.' }
+$closedRows = @($datedRows | Where-Object { [DateTimeOffset]::Parse($_.booking_closes_at) -le $catalogCheckNow })
 $filteredRows = Read-Products 'select=id,name,price,stock&name=ilike.*Laro*'
 if ($filteredRows.Count -ne 2) { throw 'The narrowed Laro query did not return the two seeded rows.' }
 $missing = Read-Products 'select=id&id=eq.999999'
@@ -48,6 +56,9 @@ $evidence = [ordered]@{
     checkedAt = [DateTime]::UtcNow.ToString('o')
     environment = 'Live personal Supabase REST API, anonymous browser-safe key'
     productCount = $rows.Count
+    datedCount = $datedRows.Count
+    practiceCount = $practiceRows.Count
+    closedCount = $closedRows.Count
     narrowedCount = $filteredRows.Count
     unknownIdCount = $missing.Count
     detailCount = $detail.Count

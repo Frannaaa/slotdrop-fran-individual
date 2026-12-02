@@ -1,5 +1,5 @@
 // Model: configuration and HTTP only. No React, DOM or stock rules.
-const COLUMNS = "id,sku,name,category,price,stock,image_url";
+const COLUMNS = "id,sku,name,category,price,stock,image_url,starts_at,booking_closes_at";
 
 async function readRows(parameters, signal) {
   let config;
@@ -17,6 +17,7 @@ async function readRows(parameters, signal) {
   url.search = parameters.toString();
   const timeout = AbortSignal.timeout(15000);
   const requestSignal = signal ? AbortSignal.any([signal, timeout]) : timeout;
+  // fetch
   const response = await fetch(url, {
     headers: { apikey: SUPABASE_PUBLISHABLE_KEY, Accept: "application/json" },
     signal: requestSignal,

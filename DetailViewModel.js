@@ -1,5 +1,5 @@
 import { getProduct } from "./CatalogModel.js";
-import { availabilityLabel } from "./CatalogViewModel.js";
+import { availabilityLabel, useExpiryClock } from "./CatalogViewModel.js";
 
 export function useDetailViewModel(id) {
   const { useState, useEffect } = React;
@@ -16,9 +16,7 @@ export function useDetailViewModel(id) {
     getProduct(id, { signal: controller.signal })
       .then(rows => {
         if (controller.signal.aborted) return;
-        const product = rows.length
-          ? { ...rows[0], availability: availabilityLabel(rows[0].stock) }
-          : null;
+        const product = rows.length ? rows[0] : null;
         setResult({ status: product ? "ready" : "empty", product, error: "" });
       })
       .catch(error => {
@@ -33,5 +31,8 @@ export function useDetailViewModel(id) {
     return () => controller.abort();
   }, [id, attempt]);
 
-  return { ...result, id, retry: () => setAttempt(value => value + 1) };
+  const now = useExpiryClock(result.product ? [result.product] : []);
+  const product = result.product ? { ...result.product,
+    availability: availabilityLabel(result.product.stock, { closesAt: result.product.booking_closes_at, now }) } : null;
+  return { ...result, product, id, retry: () => setAttempt(value => value + 1) };
 }

@@ -18,7 +18,7 @@ try {
   for (const file of ['CatalogModel.js', 'CatalogViewModel.js', 'DetailViewModel.js']) await cp(join(root, file), join(temp, file));
   await writeFile(join(temp, 'config.js'), 'export const SUPABASE_URL="https://individual-fixture.supabase.co"; export const SUPABASE_PUBLISHABLE_KEY="sb_publishable_testfixture";');
   const model = await import(pathToFileURL(join(temp, 'CatalogModel.js')));
-  const { availabilityLabel } = await import(pathToFileURL(join(temp, 'CatalogViewModel.js')));
+  const { availabilityLabel, releaseGroups } = await import(pathToFileURL(join(temp, 'CatalogViewModel.js')));
   let request;
   globalThis.fetch = async (url, options) => {
     request = { url: new URL(url), options };
@@ -29,11 +29,34 @@ try {
     assert.deepEqual([0, 3, 4].map(availabilityLabel), ['Sold out', 'Only 3 seats left', 'Seats available']);
   });
   await check('singular low-stock text', () => assert.equal(availabilityLabel(1), 'Only 1 seat left'));
+  await check('a cutoff closes seats at the boundary even when stock remains', () => {
+    const cutoff = '2026-12-03T00:00:00.000Z';
+    assert.equal(availabilityLabel(2, { closesAt: cutoff, now: Date.parse(cutoff) - 1 }), 'Only 2 seats left');
+    assert.equal(availabilityLabel(99, { closesAt: cutoff, now: Date.parse(cutoff) }), 'Booking closed');
+    assert.equal(availabilityLabel(0, { closesAt: cutoff, now: Date.parse(cutoff) + 1 }), 'Booking closed');
+  });
+  await check('dated, practice and closed releases stay separate as time advances', () => {
+    const now = Date.parse('2026-12-02T00:00:00Z');
+    const rows = [
+      { id: 1, stock: 2, starts_at: '2026-12-03T03:00:00Z', booking_closes_at: '2026-12-02T00:00:01Z' },
+      { id: 2, stock: 6, starts_at: null, booking_closes_at: null },
+      { id: 3, stock: 4, starts_at: '2026-12-02T03:00:00Z', booking_closes_at: '2026-12-01T23:59:59Z' }
+    ];
+    const before = releaseGroups(rows, now), after = releaseGroups(rows, now + 1000);
+    assert.deepEqual(before.upcoming.map(row => row.id), [1]);
+    assert.deepEqual(before.practice.map(row => row.id), [2]);
+    assert.deepEqual(before.closed.map(row => row.id), [3]);
+    assert.equal(after.upcoming.length, 0);
+    assert.deepEqual(after.closed.map(row => row.id), [1, 3]);
+    assert.deepEqual(after.practice.map(row => row.id), [2]);
+    for (const row of before.products) assert.deepEqual(Object.keys(row).filter(key => !(key in rows.find(item => item.id === row.id))), ['availability']);
+    assert.equal(rows[0].availability, undefined, 'Stored rows must not be mutated');
+  });
   await check('List uses the real products contract and read-only request', async () => {
     const rows = await model.listProducts();
     assert.equal(rows.length, 1);
     assert.equal(request.url.pathname, '/rest/v1/products');
-    assert.equal(request.url.searchParams.get('select'), 'id,sku,name,category,price,stock,image_url');
+    assert.equal(request.url.searchParams.get('select'), 'id,sku,name,category,price,stock,image_url,starts_at,booking_closes_at');
     assert.equal(request.url.searchParams.get('order'), 'name.asc,id.asc');
     assert.equal(request.options.headers.apikey, 'sb_publishable_testfixture');
     assert.equal(request.options.method, undefined);

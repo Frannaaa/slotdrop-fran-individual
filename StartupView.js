@@ -26,12 +26,14 @@
     panel.className = "boot-message state-panel error-panel";
     panel.setAttribute("role", "alert");
     const title = document.createElement("h1");
+    //belongs to the View layer
     title.textContent = "SlotDrop couldn't start.";
     const message = document.createElement("p");
     message.textContent = "A page resource didn't load. Check your connection and reload the page.";
     const retry = document.createElement("button");
     retry.type = "button";
     retry.className = "button";
+    // reload to try again
     retry.textContent = "Reload page";
     retry.addEventListener("click", () => window.location.reload());
     panel.append(title, message, retry);
